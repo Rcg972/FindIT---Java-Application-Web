@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dasbor')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="fi-page-title">Dasbor Layanan Lost &amp; Found</h1>
+        <div class="d-flex align-items-center gap-2">
+            <a th:href="@{/laporan}" class="btn btn-fi-secondary">Cari di Direktori</a>
+            <a th:href="@{/laporan/buat}" class="btn btn-fi-primary">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Buat Laporan
+            </a>
+        </div>
+    </div>
+
+    <!-- Pita Metrik Operasional Datar (1px-divided) -->
+    <section class="fi-metrics-strip mb-4" aria-label="Ringkasan operasional">
+        <div class="fi-metric-cell">
+            <div class="fi-metric-label">Total Laporan</div>
+            <div class="fi-metric-value" th:text="${totalLaporan}">0</div>
+            <div class="fi-metric-sub">
+                <span th:text="${totalKehilangan} + ' hilang'">0 hilang</span> &middot;
+                <span th:text="${totalPenemuan} + ' temuan'">0 temuan</span>
+            </div>
+        </div>
+        <div class="fi-metric-cell">
+            <div class="fi-metric-label">Temuan Siap Diklaim</div>
+            <div class="fi-metric-value" th:text="${jumlahBelumDiklaim}">0</div>
+            <div class="fi-metric-sub">Barang aktif di pos penyimpanan</div>
+        </div>
+        <div class="fi-metric-cell">
+            <div class="fi-metric-label">Klaim Menunggu Verifikasi</div>
+            <div class="fi-metric-value" th:text="${klaimMenunggu}">0</div>
+            <div class="fi-metric-sub"><a th:href="@{/klaim}" class="text-decoration-none">Tinjau antrean klaim</a></div>
+        </div>
+        <div class="fi-metric-cell">
+            <div class="fi-metric-label">Tingkat Pengembalian</div>
+            <div class="fi-metric-value"><span th:text="${rasioPengembalian}">0.0</span>%</div>
+            <div class="fi-metric-sub">Dari seluruh laporan tercatat</div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <!-- Kolom Utama 70%: Tabel Registri Laporan Terbaru -->
+        <div class="col-lg-8">
+            <section class="fi-panel">
+                <div class="fi-panel-header d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-semibold mb-0">Laporan Terbaru</h2>
+                    <a th:href="@{/laporan}" class="small text-decoration-none fw-medium">Lihat semua laporan</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table fi-table">
+                        <thead>
+                            <tr>
+                                <th>Kode</th>
+                                <th>Barang &amp; Kategori</th>
+                                <th>Jenis</th>
+                                <th>Lokasi</th>
+                                <th>Status</th>
+                                <th class="text-end">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(laporanTerbaru)}">
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    Belum ada laporan barang tercatat. <a th:href="@{/laporan/buat}">Buat laporan pertama</a>.
+                                </td>
+                            </tr>
+                            <tr th:each="item : ${laporanTerbaru}">
+                                <td class="fi-mono text-muted" th:text="${item.idLaporan}">LAP-101</td>
+                                <td>
+                                    <div class="fw-semibold text-dark" th:text="${item.namaBarang}">Nama Barang</div>
+                                    <div class="mt-1">
+                                        <span th:replace="~{fragments/layout :: kategoriBadge(${item.kategori})}"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span th:if="${item.jenisLaporan == 'KEHILANGAN'}" class="fi-badge fi-badge-lost">Kehilangan</span>
+                                    <span th:if="${item.jenisLaporan == 'PENEMUAN'}" class="fi-badge fi-badge-found">Penemuan</span>
+                                </td>
+                                <td class="small text-secondary" th:text="${item.lokasi}">Lokasi</td>
+                                <td>
+                                    <span class="fi-badge"
+                                          th:classappend="'fi-status-' + ${#strings.toLowerCase(item.status.name())}"
+                                          th:text="${item.status.label}">Status</span>
+                                </td>
+                                <td class="text-end">
+                                    <a th:href="@{/laporan/{id}(id=${item.idLaporan})}" class="btn btn-sm btn-fi-secondary">Detail</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Kolom Samping 30%: Distribusi Kategori & Jejak Aktivitas -->
+        <div class="col-lg-4 d-flex flex-column gap-4">
+            <section class="fi-panel">
+                <div class="fi-panel-header">
+                    <h2 class="h6 fw-semibold mb-0">Distribusi Kategori</h2>
+                </div>
+                <div class="fi-panel-body">
+                    <div th:if="${#maps.isEmpty(kategoriTerbanyak)}" class="text-muted small">Belum ada data kategori.</div>
+                    <div th:each="entry : ${kategoriTerbanyak}" class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center small mb-1">
+                            <span class="fw-medium text-dark" th:text="${entry.key}">Kategori</span>
+                            <span class="fi-tabular text-muted" th:text="${entry.value} + ' laporan'">0 laporan</span>
+                        </div>
+                        <div class="progress" style="height: 6px; background-color: #e2e8f0;">
+                            <div class="progress-bar" role="progressbar" style="background-color: #162436;"
+                                 th:style="'background-color: #162436; width:' + (${totalLaporan > 0 ? (entry.value * 100 / totalLaporan) : 0}) + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="fi-panel">
+                <div class="fi-panel-header d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-semibold mb-0">Aktivitas Terkini</h2>
+                    <a th:href="@{/aktivitas}" class="small text-decoration-none fw-medium">Semua</a>
+                </div>
+                <div class="list-group list-group-flush">
+                    <div th:if="${#lists.isEmpty(catatanTerbaru)}" class="list-group-item text-muted small py-3">
+                        Belum ada aktivitas tercatat.
+                    </div>
+                    <div th:each="log : ${catatanTerbaru}" class="list-group-item px-3 py-2 small">
+                        <div class="fw-medium text-dark" th:text="${log.aksi}">Aksi</div>
+                        <div class="text-muted mt-1" style="font-size: 0.76rem;">
+                            <span th:text="${log.pelaku != null ? log.pelaku.nama : 'Sistem'}">Pelaku</span> &middot;
+                            <a th:href="@{/laporan/{id}(id=${log.idLaporanTarget})}" class="fi-mono text-decoration-none" th:text="${log.idLaporanTarget}">LAP-101</a> &middot;
+                            <span class="fi-tabular" th:text="${#temporals.format(log.waktu, 'dd MMM HH:mm')}">16 Des</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

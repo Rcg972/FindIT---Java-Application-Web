@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Riwayat Aktivitas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('aktivitas')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container">
+    <div class="mb-3">
+        <h1 class="fi-page-title">Riwayat Aktivitas &amp; Perubahan Status</h1>
+        <p class="text-muted small mb-0 mt-1">Catatan kronologis seluruh pelaporan, pengajuan klaim, dan verifikasi petugas.</p>
+    </div>
+
+    <section class="fi-panel">
+        <div th:if="${#lists.isEmpty(daftarCatatan)}" class="p-5 text-center text-muted small">
+            Belum ada riwayat aktivitas yang tercatat.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(daftarCatatan)}" class="table-responsive">
+            <table class="table fi-table">
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Waktu</th>
+                        <th>Pelaku</th>
+                        <th>Aktivitas</th>
+                        <th>Laporan Terkait</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="cat : ${daftarCatatan}">
+                        <td class="fi-mono text-muted" th:text="${cat.idCatatan}">LOG-301</td>
+                        <td class="small fi-tabular text-muted" th:text="${#temporals.format(cat.waktu, 'dd MMM yyyy, HH:mm')}">Waktu</td>
+                        <td class="small">
+                            <span class="fw-semibold text-dark" th:text="${cat.pelaku.nama}">Nama</span>
+                            <span class="text-muted ms-1" th:text="'(' + (${cat.pelaku.hakAkses == 'PETUGAS' ? 'Petugas' : 'Civitas'}) + ')'">Peran</span>
+                        </td>
+                        <td class="small text-dark" th:text="${cat.aksi}">Aksi</td>
+                        <td>
+                            <a th:href="@{/laporan/{id}(id=${cat.idLaporanTarget})}" class="fi-mono text-decoration-none fw-semibold" th:text="${cat.idLaporanTarget}">LAP-101</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

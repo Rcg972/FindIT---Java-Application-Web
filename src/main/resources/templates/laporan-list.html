@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Direktori Laporan')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('laporan')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="fi-page-title">Direktori Laporan Barang</h1>
+        <a th:href="@{/laporan/buat}" class="btn btn-fi-primary">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Buat Laporan
+        </a>
+    </div>
+
+    <!-- Bilah Filter Satu Baris -->
+    <section class="fi-panel fi-panel-body mb-4" aria-label="Filter pencarian laporan">
+        <form th:action="@{/laporan}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label for="filterKataKunci" class="form-label small fw-semibold mb-1">Kata Kunci</label>
+                <input type="text" id="filterKataKunci" name="kataKunci" class="form-control"
+                       th:value="${kataKunci}" placeholder="Nama barang, deskripsi ciri, lokasi, atau kode laporan">
+            </div>
+            <div class="col-md-3">
+                <label for="filterJenis" class="form-label small fw-semibold mb-1">Jenis Laporan</label>
+                <select id="filterJenis" name="jenis" class="form-select">
+                    <option value="SEMUA" th:selected="${filterJenis == 'SEMUA'}">Semua Jenis</option>
+                    <option value="KEHILANGAN" th:selected="${filterJenis == 'KEHILANGAN'}">Kehilangan</option>
+                    <option value="PENEMUAN" th:selected="${filterJenis == 'PENEMUAN'}">Penemuan</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="filterKategori" class="form-label small fw-semibold mb-1">Kategori</label>
+                <select id="filterKategori" name="kategori" class="form-select">
+                    <option value="SEMUA" th:selected="${filterKategori == 'SEMUA'}">Semua Kategori</option>
+                    <option th:each="kat : ${opsiKategori}" th:value="${kat}" th:text="${kat}" th:selected="${filterKategori == kat}"></option>
+                </select>
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-fi-primary" aria-label="Cari laporan">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Tabel Direktori Padat Berikon Kategori -->
+    <section class="fi-panel">
+        <div class="fi-panel-header d-flex justify-content-between align-items-center">
+            <span class="small text-muted fi-tabular">
+                Menampilkan <strong class="text-dark" th:text="${#lists.size(daftarLaporan)}">0</strong> laporan
+            </span>
+            <a th:if="${(kataKunci != null and !kataKunci.isEmpty()) or filterJenis != 'SEMUA' or filterKategori != 'SEMUA'}"
+               th:href="@{/laporan}" class="small text-decoration-none">Reset filter</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(daftarLaporan)}" class="p-5 text-center">
+            <p class="fw-semibold text-dark mb-1">Tidak ada laporan yang cocok dengan filter Anda.</p>
+            <p class="text-muted small mb-3">Coba ubah kata kunci atau periksa jenis laporan lainnya.</p>
+            <a th:href="@{/laporan}" class="btn btn-sm btn-fi-secondary">Tampilkan Semua Laporan</a>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(daftarLaporan)}" class="table-responsive">
+            <table class="table fi-table">
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Barang &amp; Ringkasan</th>
+                        <th>Kategori</th>
+                        <th>Jenis</th>
+                        <th>Lokasi &amp; Waktu</th>
+                        <th>Status</th>
+                        <th class="text-end">Tindakan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${daftarLaporan}">
+                        <td class="fi-mono text-muted" th:text="${item.idLaporan}">LAP-101</td>
+                        <td style="max-width: 310px;">
+                            <a th:href="@{/laporan/{id}(id=${item.idLaporan})}" class="fw-semibold text-dark text-decoration-none d-block" th:text="${item.namaBarang}">Nama Barang</a>
+                            <div class="small text-muted text-truncate" th:text="${item.deskripsi}">Deskripsi</div>
+                        </td>
+                        <td>
+                            <span th:replace="~{fragments/layout :: kategoriBadge(${item.kategori})}"></span>
+                        </td>
+                        <td>
+                            <span th:if="${item.jenisLaporan == 'KEHILANGAN'}" class="fi-badge fi-badge-lost">Kehilangan</span>
+                            <span th:if="${item.jenisLaporan == 'PENEMUAN'}" class="fi-badge fi-badge-found">Penemuan</span>
+                        </td>
+                        <td class="small">
+                            <div class="text-dark" th:text="${item.lokasi}">Lokasi</div>
+                            <div class="text-muted fi-tabular" style="font-size: 0.78rem;" th:text="${#temporals.format(item.tanggal, 'dd MMM yyyy, HH:mm')}">Tanggal</div>
+                        </td>
+                        <td>
+                            <span class="fi-badge"
+                                  th:classappend="'fi-status-' + ${#strings.toLowerCase(item.status.name())}"
+                                  th:text="${item.status.label}">Status</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/laporan/{id}(id=${item.idLaporan})}" class="btn btn-sm btn-fi-secondary">Buka Detail</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

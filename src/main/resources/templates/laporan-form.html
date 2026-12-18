@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Buat Laporan')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('buat')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-3">
+                <a th:href="@{/laporan}" class="small text-decoration-none">&larr; Kembali ke Direktori Laporan</a>
+            </div>
+
+            <section class="fi-panel">
+                <div class="fi-panel-header">
+                    <h1 class="h5 fw-bold mb-1">Buat Laporan Barang</h1>
+                    <p class="text-muted small mb-0">Isi detail barang yang hilang atau ditemukan agar mudah dicocokkan.</p>
+                </div>
+                <div class="fi-panel-body">
+                    <form th:action="@{/laporan/buat}" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="selectJenis" class="form-label small fw-semibold">Jenis Laporan</label>
+                                <select name="jenisLaporan" id="selectJenis" class="form-select" onchange="toggleSpesifikField()">
+                                    <option value="KEHILANGAN">Kehilangan Barang</option>
+                                    <option value="PENEMUAN">Penemuan Barang</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="selectKategori" class="form-label small fw-semibold">Kategori Barang</label>
+                                <select name="kategori" id="selectKategori" class="form-select" required>
+                                    <option th:each="kat : ${opsiKategori}" th:value="${kat}" th:text="${kat}"></option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="inputNama" class="form-label small fw-semibold">Nama Barang</label>
+                                <input type="text" id="inputNama" name="namaBarang" class="form-control"
+                                       placeholder="Contoh: Dompet kulit hitam atau charger laptop USB-C" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="inputLokasi" class="form-label small fw-semibold">Lokasi Kejadian</label>
+                                <input type="text" id="inputLokasi" name="lokasi" class="form-control"
+                                       placeholder="Contoh: Gedung Kuliah Umum Lantai 3" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="inputTanggal" class="form-label small fw-semibold">Waktu Kejadian</label>
+                                <input type="datetime-local" id="inputTanggal" name="tanggal" class="form-control">
+                                <div class="form-text">Kosongkan untuk menggunakan waktu saat ini.</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="inputDeskripsi" class="form-label small fw-semibold">Deskripsi &amp; Ciri Barang</label>
+                                <textarea id="inputDeskripsi" name="deskripsi" rows="3" class="form-control"
+                                          placeholder="Sebutkan merek, warna, stiker, atau tanda pengenal yang terlihat (minimal 10 karakter)" required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label for="inputFoto" class="form-label small fw-semibold">Tautan Foto Barang (Opsional)</label>
+                                <input type="url" id="inputFoto" name="urlFoto" class="form-control"
+                                       placeholder="https://contoh.com/foto-barang.jpg">
+                            </div>
+
+                            <div class="col-12" id="boxImbalan">
+                                <label for="inputImbalan" class="form-label small fw-semibold">Keterangan Imbalan (Opsional)</label>
+                                <input type="text" id="inputImbalan" name="imbalan" class="form-control"
+                                       placeholder="Contoh: Rp 50.000 atau ucapan terima kasih">
+                            </div>
+
+                            <div class="col-12 d-none" id="boxPenyimpanan">
+                                <label for="inputPenyimpanan" class="form-label small fw-semibold">Lokasi Penyimpanan Saat Ini</label>
+                                <input type="text" id="inputPenyimpanan" name="lokasiPenyimpanan" class="form-control"
+                                       placeholder="Contoh: Dititipkan di Pos Keamanan Gedung Utama">
+                            </div>
+
+                            <div class="col-12 d-flex justify-content-end gap-2 pt-3 border-top">
+                                <a th:href="@{/laporan}" class="btn btn-fi-secondary">Batal</a>
+                                <button type="submit" class="btn btn-fi-primary">Terbitkan Laporan</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<script>
+    function toggleSpesifikField() {
+        const jenis = document.getElementById('selectJenis').value;
+        document.getElementById('boxImbalan').classList.toggle('d-none', jenis !== 'KEHILANGAN');
+        document.getElementById('boxPenyimpanan').classList.toggle('d-none', jenis !== 'PENEMUAN');
+    }
+</script>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

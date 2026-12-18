@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Masuk')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('login')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <section class="fi-panel">
+                <div class="fi-panel-header">
+                    <h1 class="h5 fw-bold mb-1">Masuk ke FindIT</h1>
+                    <p class="text-muted small mb-0">Gunakan akun Civitas Akademika atau Petugas Kampus Anda.</p>
+                </div>
+                <div class="fi-panel-body">
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label for="inputEmail" class="form-label small fw-semibold">Email Kampus</label>
+                            <input type="email" name="email" id="inputEmail" class="form-control"
+                                   placeholder="nama@kampus.ac.id" autocomplete="email" required autofocus>
+                        </div>
+                        <div class="mb-4">
+                            <label for="inputSandi" class="form-label small fw-semibold">Kata Sandi</label>
+                            <input type="password" name="kataSandi" id="inputSandi" class="form-control"
+                                   placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-fi-primary w-100 py-2">Masuk</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

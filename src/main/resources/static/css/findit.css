@@ -1,0 +1,367 @@
+:root {
+    --fi-nav: #162436;
+    --fi-nav-border: #24374f;
+    --fi-nav-text: #cbd5e1;
+    --fi-bg: #f5f7f9;
+    --fi-surface: #ffffff;
+    --fi-surface-subtle: #f8fafc;
+    --fi-border: #dce2e8;
+    --fi-border-strong: #c2ccd6;
+    --fi-ink: #0f172a;
+    --fi-ink-muted: #475569;
+    --fi-accent: #1d4ed8;
+    --fi-accent-hover: #1e40af;
+    --fi-lost-bg: #fef3f2;
+    --fi-lost-border: #fecdca;
+    --fi-lost-ink: #b42318;
+    --fi-found-bg: #f0fdfa;
+    --fi-found-border: #99f6e4;
+    --fi-found-ink: #0f766e;
+    --fi-radius: 6px;
+}
+
+::selection {
+    background: #dbeafe;
+    color: var(--fi-ink);
+}
+
+html {
+    background-color: var(--fi-bg);
+}
+
+body {
+    background-color: var(--fi-bg);
+    color: var(--fi-ink);
+    font-family: "Public Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    caret-color: var(--fi-accent);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1, .fi-page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--fi-ink);
+}
+
+h2 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--fi-ink);
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+a {
+    color: var(--fi-accent);
+    text-underline-offset: 3px;
+}
+
+a:hover {
+    color: var(--fi-accent-hover);
+}
+
+:focus-visible {
+    outline: 2px solid var(--fi-accent);
+    outline-offset: 2px;
+}
+
+.fi-mono {
+    font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+.fi-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Navigation shell */
+.fi-navbar {
+    background-color: var(--fi-nav);
+    border-bottom: 1px solid var(--fi-nav-border);
+    padding: 0;
+}
+
+.fi-navbar .navbar-brand {
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    letter-spacing: -0.02em;
+    padding: 0.85rem 0;
+}
+
+.fi-navbar .nav-link {
+    color: var(--fi-nav-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 1rem 0.85rem;
+    border-bottom: 2px solid transparent;
+    transition: color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.fi-navbar .nav-link:hover,
+.fi-navbar .nav-link.active {
+    color: #ffffff;
+    border-bottom-color: #60a5fa;
+}
+
+.fi-role-tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #dbeafe;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    padding: 0.15rem 0.5rem;
+}
+
+/* Panels & structural surfaces */
+.fi-panel {
+    background-color: var(--fi-surface);
+    border: 1px solid var(--fi-border);
+    border-radius: var(--fi-radius);
+}
+
+.fi-panel-header {
+    padding: 0.85rem 1.15rem;
+    border-bottom: 1px solid var(--fi-border);
+    background-color: var(--fi-surface);
+    border-top-left-radius: var(--fi-radius);
+    border-top-right-radius: var(--fi-radius);
+}
+
+.fi-panel-body {
+    padding: 1.15rem;
+}
+
+/* Flat horizontal metrics strip (replaces 4-shadow-card boilerplate) */
+.fi-metrics-strip {
+    background-color: var(--fi-surface);
+    border: 1px solid var(--fi-border);
+    border-radius: var(--fi-radius);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.fi-metric-cell {
+    padding: 1rem 1.25rem;
+    border-right: 1px solid var(--fi-border);
+}
+
+.fi-metric-cell:last-child {
+    border-right: none;
+}
+
+.fi-metric-label {
+    font-size: 0.8125rem;
+    color: var(--fi-ink-muted);
+    font-weight: 500;
+}
+
+.fi-metric-value {
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--fi-ink);
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.25rem;
+}
+
+.fi-metric-sub {
+    font-size: 0.78rem;
+    color: var(--fi-ink-muted);
+    margin-top: 0.2rem;
+}
+
+@media (max-width: 767.98px) {
+    .fi-metrics-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fi-metric-cell {
+        border-bottom: 1px solid var(--fi-border);
+    }
+    .fi-metric-cell:nth-child(2n) {
+        border-right: none;
+    }
+    .fi-metric-cell:nth-last-child(-n+2) {
+        border-bottom: none;
+    }
+}
+
+/* Primary & secondary actions */
+.btn-fi-primary {
+    background-color: var(--fi-accent);
+    border: 1px solid var(--fi-accent);
+    color: #ffffff;
+    font-weight: 500;
+    font-size: 0.875rem;
+    border-radius: var(--fi-radius);
+    padding: 0.45rem 0.9rem;
+    transition: background-color 150ms ease-out;
+}
+
+.btn-fi-primary:hover,
+.btn-fi-primary:focus {
+    background-color: var(--fi-accent-hover);
+    border-color: var(--fi-accent-hover);
+    color: #ffffff;
+}
+
+.btn-fi-secondary {
+    background-color: var(--fi-surface);
+    border: 1px solid var(--fi-border-strong);
+    color: var(--fi-ink);
+    font-weight: 500;
+    font-size: 0.875rem;
+    border-radius: var(--fi-radius);
+    padding: 0.45rem 0.9rem;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.btn-fi-secondary:hover {
+    background-color: var(--fi-surface-subtle);
+    border-color: #94a3b8;
+    color: var(--fi-ink);
+}
+
+/* Semantic badges */
+.fi-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 0.25rem 0.55rem;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.fi-badge-lost {
+    background-color: var(--fi-lost-bg);
+    border-color: var(--fi-lost-border);
+    color: var(--fi-lost-ink);
+}
+
+.fi-badge-found {
+    background-color: var(--fi-found-bg);
+    border-color: var(--fi-found-border);
+    color: var(--fi-found-ink);
+}
+
+.fi-badge-cat {
+    background-color: #f1f5f9;
+    border-color: #dbe3ec;
+    color: #334155;
+    font-weight: 500;
+}
+
+.fi-status-terbuka { background-color: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.fi-status-terverifikasi { background-color: #ecfeff; border-color: #a5f3fc; color: #0e7490; }
+.fi-status-diklaim { background-color: #fffbeb; border-color: #fde68a; color: #b45309; }
+.fi-status-selesai { background-color: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+.fi-status-menunggu { background-color: #fffbeb; border-color: #fde68a; color: #b45309; }
+.fi-status-disetujui { background-color: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+.fi-status-ditolak { background-color: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+
+/* Directory tables */
+.fi-table {
+    margin-bottom: 0;
+}
+
+.fi-table thead th {
+    background-color: var(--fi-surface-subtle);
+    color: var(--fi-ink-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--fi-border);
+    padding: 0.65rem 1rem;
+    white-space: nowrap;
+}
+
+.fi-table tbody td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--fi-border);
+    vertical-align: middle;
+}
+
+.fi-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.fi-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* 4-step custody tracker on detail page */
+.fi-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+}
+
+.fi-step {
+    padding: 0.55rem 0.65rem;
+    border: 1px solid var(--fi-border);
+    border-radius: 4px;
+    background-color: var(--fi-surface-subtle);
+    font-size: 0.78rem;
+    color: var(--fi-ink-muted);
+}
+
+.fi-step.is-done {
+    background-color: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+}
+
+.fi-step.is-current {
+    background-color: #eff6ff;
+    border-color: #93c5fd;
+    color: #1e40af;
+    font-weight: 600;
+}
+
+@media (max-width: 575.98px) {
+    .fi-steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Form controls */
+.form-control,
+.form-select {
+    border-color: var(--fi-border-strong);
+    border-radius: var(--fi-radius);
+    font-size: 0.9rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--fi-accent);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+}
+
+.fi-page-title {
+    margin: 0;
+}
+
+.fi-footer {
+    border-top: 1px solid var(--fi-border);
+    background-color: var(--fi-surface);
+    color: var(--fi-ink-muted);
+    font-size: 0.8125rem;
+}

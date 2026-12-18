@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Detail Laporan ' + ${laporan.idLaporan})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('laporan')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container">
+    <div class="mb-3">
+        <a th:href="@{/laporan}" class="small text-decoration-none">&larr; Kembali ke Direktori Laporan</a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Kolom Utama Detail Barang -->
+        <div class="col-lg-7 d-flex flex-column gap-4">
+            <section class="fi-panel">
+                <div class="fi-panel-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="fi-mono text-muted" th:text="${laporan.idLaporan}">LAP-101</span>
+                            <span th:if="${laporan.jenisLaporan == 'KEHILANGAN'}" class="fi-badge fi-badge-lost">Kehilangan</span>
+                            <span th:if="${laporan.jenisLaporan == 'PENEMUAN'}" class="fi-badge fi-badge-found">Penemuan</span>
+                            <span th:replace="~{fragments/layout :: kategoriBadge(${laporan.kategori})}"></span>
+                        </div>
+                        <span class="fi-badge"
+                              th:classappend="'fi-status-' + ${#strings.toLowerCase(laporan.status.name())}"
+                              th:text="${laporan.status.label}">Status</span>
+                    </div>
+
+                    <h1 class="h4 fw-bold text-dark mt-2 mb-3" th:text="${laporan.namaBarang}">Nama Barang</h1>
+
+                    <!-- Pelacak Alur 4 Tahap Status Barang -->
+                    <div class="fi-steps mb-4" aria-label="Tahapan status laporan">
+                        <div class="fi-step"
+                             th:classappend="${laporan.status.name() == 'TERBUKA' ? 'is-current' : 'is-done'}">
+                            1. Dilaporkan
+                        </div>
+                        <div class="fi-step"
+                             th:classappend="${laporan.status.name() == 'TERVERIFIKASI' ? 'is-current' : ((laporan.status.name() == 'DIKLAIM' or laporan.status.name() == 'SELESAI') ? 'is-done' : '')}">
+                            2. Verifikasi Pos
+                        </div>
+                        <div class="fi-step"
+                             th:classappend="${laporan.status.name() == 'DIKLAIM' ? 'is-current' : (laporan.status.name() == 'SELESAI' ? 'is-done' : '')}">
+                            3. Proses Klaim
+                        </div>
+                        <div class="fi-step"
+                             th:classappend="${laporan.status.name() == 'SELESAI' ? 'is-done fw-semibold' : ''}">
+                            4. Selesai
+                        </div>
+                    </div>
+
+                    <!-- Foto tampil hanya jika laporan benar-benar melampirkan URL foto -->
+                    <div th:if="${laporan.urlFoto != null and !#strings.isEmpty(laporan.urlFoto)}" class="mb-4">
+                        <img th:src="${laporan.urlFoto}" class="img-fluid rounded border w-100"
+                             style="max-height: 320px; object-fit: cover;"
+                             th:alt="'Foto ' + ${laporan.namaBarang}">
+                    </div>
+
+                    <dl class="row small mb-3">
+                        <dt class="col-sm-4 text-muted fw-medium">Lokasi Kejadian</dt>
+                        <dd class="col-sm-8 text-dark" th:text="${laporan.lokasi}">Lokasi</dd>
+
+                        <dt class="col-sm-4 text-muted fw-medium">Waktu Kejadian</dt>
+                        <dd class="col-sm-8 text-dark fi-tabular" th:text="${#temporals.format(laporan.tanggal, 'dd MMMM yyyy, HH:mm')}">Tanggal</dd>
+
+                        <dt class="col-sm-4 text-muted fw-medium">Pelapor</dt>
+                        <dd class="col-sm-8 text-dark" th:text="${laporan.pelapor.nama}">Pelapor</dd>
+
+                        <dt class="col-sm-4 text-muted fw-medium"
+                            th:text="${laporan.jenisLaporan == 'KEHILANGAN' ? 'Keterangan Imbalan' : 'Penyimpanan Fisik'}">Info</dt>
+                        <dd class="col-sm-8 text-dark fw-medium" th:text="${infoSpesifik}">Info Spesifik</dd>
+                    </dl>
+
+                    <div class="pt-3 border-top">
+                        <h2 class="h6 fw-semibold mb-2">Deskripsi Barang</h2>
+                        <p class="text-secondary mb-0" style="max-width: 68ch;" th:text="${laporan.deskripsi}"></p>
+                    </div>
+
+                    <!-- Verifikasi fisik oleh Petugas -->
+                    <div th:if="${penggunaAktif != null and penggunaAktif.hakAkses == 'PETUGAS' and laporan.jenisLaporan == 'PENEMUAN' and laporan.status.name() == 'TERBUKA'}"
+                         class="mt-4 pt-3 border-top">
+                        <form th:action="@{/laporan/{id}/verifikasi-fisik(id=${laporan.idLaporan})}" method="post">
+                            <button type="submit" class="btn btn-fi-primary">
+                                Konfirmasi Barang Diterima di Pos Keamanan
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Riwayat Status Laporan -->
+            <section class="fi-panel">
+                <div class="fi-panel-header">
+                    <h2 class="h6 fw-semibold mb-0">Riwayat Aktivitas Laporan</h2>
+                </div>
+                <div class="list-group list-group-flush">
+                    <div th:if="${#lists.isEmpty(riwayatCatatan)}" class="list-group-item text-muted small py-3">
+                        Belum ada perubahan status yang tercatat untuk laporan ini.
+                    </div>
+                    <div th:each="cat : ${riwayatCatatan}" class="list-group-item px-3 py-2 small">
+                        <div class="fw-medium text-dark" th:text="${cat.aksi}">Aksi</div>
+                        <div class="text-muted mt-1" style="font-size: 0.78rem;">
+                            <span th:text="${cat.pelaku != null ? cat.pelaku.nama : 'Sistem'}">Pelaku</span> &middot;
+                            <span class="fi-tabular" th:text="${#temporals.format(cat.waktu, 'dd MMM yyyy, HH:mm')}">Waktu</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Kolom Kanan: Panel Pencocokan Otomatis (Kehilangan) ATAU Pengajuan Klaim (Penemuan) -->
+        <div class="col-lg-5 d-flex flex-column gap-4">
+
+            <!-- Panel Perbandingan Kecocokan Otomatis -->
+            <section th:if="${laporan.jenisLaporan == 'KEHILANGAN'}" class="fi-panel">
+                <div class="fi-panel-header">
+                    <h2 class="h6 fw-semibold mb-0">Rekomendasi Barang Temuan yang Cocok</h2>
+                </div>
+                <div class="fi-panel-body">
+                    <div th:if="${#maps.isEmpty(rekomendasiSmartMatch)}" class="text-muted small">
+                        Belum ada laporan temuan aktif yang mendekati ciri barang ini. Pencocokan akan muncul otomatis saat laporan baru masuk.
+                    </div>
+                    <div th:each="match : ${rekomendasiSmartMatch}" class="border rounded p-3 mb-3 bg-light">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div>
+                                <div class="fi-mono text-muted" th:text="${match.key.idLaporan}">LAP-102</div>
+                                <div class="fw-semibold text-dark" th:text="${match.key.namaBarang}">Nama Temuan</div>
+                            </div>
+                            <span class="fi-badge fi-status-selesai fi-tabular"
+                                  th:text="${#numbers.formatDecimal(match.value * 100, 1, 0)} + '% cocok'">85% cocok</span>
+                        </div>
+                        <div class="small text-secondary mb-1">
+                            <i class="bi bi-geo-alt me-1" aria-hidden="true"></i><span th:text="${match.key.lokasi}">Lokasi</span>
+                        </div>
+                        <div class="small text-dark fw-medium mb-3">
+                            <i class="bi bi-archive me-1" aria-hidden="true"></i><span th:text="${match.key.infoPenyimpanan}">Lokasi Simpan</span>
+                        </div>
+                        <a th:href="@{/laporan/{id}(id=${match.key.idLaporan})}" class="btn btn-sm btn-fi-primary w-100">
+                            Tinjau Barang &amp; Ajukan Klaim
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Panel Pengajuan Klaim Kepemilikan -->
+            <section th:if="${laporan.jenisLaporan == 'PENEMUAN'}" class="fi-panel">
+                <div class="fi-panel-header">
+                    <h2 class="h6 fw-semibold mb-0">Ajukan Klaim Kepemilikan</h2>
+                </div>
+                <div class="fi-panel-body">
+                    <div th:if="${laporan.status.name() == 'SELESAI'}" class="alert alert-success small mb-0">
+                        Barang ini telah selesai diserahkan kepada pemilik sahnya.
+                    </div>
+
+                    <div th:if="${laporan.status.name() != 'SELESAI'}">
+                        <div th:if="${penggunaAktif == null}" class="small text-secondary">
+                            <p class="mb-2">Untuk melindungi keamanan barang, pengajuan klaim memerlukan akun Civitas Akademika.</p>
+                            <a th:href="@{/login}" class="btn btn-sm btn-fi-primary">Masuk untuk Mengajukan Klaim</a>
+                        </div>
+
+                        <div th:if="${penggunaAktif != null and penggunaAktif.hakAkses == 'PETUGAS'}" class="small text-secondary">
+                            <p class="mb-2">Anda sedang masuk sebagai Petugas Kampus. Verifikasi klaim masuk dilakukan melalui halaman antrean klaim.</p>
+                            <a th:href="@{/klaim}" class="btn btn-sm btn-fi-secondary">Buka Antrean Verifikasi</a>
+                        </div>
+
+                        <form th:if="${penggunaAktif != null and penggunaAktif.hakAkses == 'CIVITAS_AKADEMIKA'}"
+                              th:action="@{/klaim/ajukan}" method="post">
+                            <input type="hidden" name="idLaporan" th:value="${laporan.idLaporan}">
+                            <div class="mb-3">
+                                <label for="inputBukti" class="form-label small fw-semibold">Bukti Kepemilikan Barang</label>
+                                <textarea id="inputBukti" name="deskripsiBukti" rows="3" class="form-control"
+                                          placeholder="Jelaskan ciri khusus yang hanya diketahui pemilik (isi di dalam barang, nomor seri, stiker, atau tanda khusus)" required></textarea>
+                                <div class="form-text">Minimal 10 karakter agar petugas dapat memverifikasi klaim Anda.</div>
+                            </div>
+                            <button type="submit" class="btn btn-fi-primary w-100">Kirim Pengajuan Klaim</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Daftar Klaim pada Barang Ini -->
+            <section th:if="${laporan.jenisLaporan == 'PENEMUAN'}" class="fi-panel">
+                <div class="fi-panel-header">
+                    <h2 class="h6 fw-semibold mb-0">Riwayat Pengajuan Klaim</h2>
+                </div>
+                <div class="list-group list-group-flush">
+                    <div th:if="${#lists.isEmpty(daftarKlaimBarang)}" class="list-group-item text-muted small py-3">
+                        Belum ada pengajuan klaim untuk barang ini.
+                    </div>
+                    <div th:each="klm : ${daftarKlaimBarang}" class="list-group-item px-3 py-2 small">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold text-dark" th:text="${klm.pengklaim.nama}">Pengklaim</span>
+                            <span class="fi-badge"
+                                  th:classappend="'fi-status-' + ${#strings.toLowerCase(klm.status.name())}"
+                                  th:text="${klm.status.label}">Status</span>
+                        </div>
+                        <div class="text-secondary" th:text="${klm.deskripsiBukti}">Bukti</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

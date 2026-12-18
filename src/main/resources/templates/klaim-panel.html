@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Klaim & Verifikasi')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('klaim')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="fi-page-title">Antrean Klaim &amp; Verifikasi Kepemilikan</h1>
+            <p class="text-muted small mb-0 mt-1">Tinjau kecocokan bukti kepemilikan pengklaim sebelum menyetujui penyerahan barang.</p>
+        </div>
+    </div>
+
+    <section class="fi-panel">
+        <div th:if="${#lists.isEmpty(daftarKlaim)}" class="p-5 text-center text-muted small">
+            Belum ada pengajuan klaim yang masuk.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(daftarKlaim)}" class="table-responsive">
+            <table class="table fi-table">
+                <thead>
+                    <tr>
+                        <th>Kode Klaim</th>
+                        <th>Barang Temuan</th>
+                        <th>Pengklaim</th>
+                        <th>Bukti Kepemilikan</th>
+                        <th>Status</th>
+                        <th class="text-end">Keputusan Petugas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="klm : ${daftarKlaim}">
+                        <td class="fi-mono text-muted" th:text="${klm.idKlaim}">KLM-201</td>
+                        <td>
+                            <a th:href="@{/laporan/{id}(id=${klm.laporan.idLaporan})}" class="fw-semibold text-dark text-decoration-none d-block" th:text="${klm.laporan.namaBarang}">Barang</a>
+                            <div class="small text-muted" th:text="${klm.laporan.lokasiPenyimpanan}">Lokasi Simpan</div>
+                        </td>
+                        <td class="small">
+                            <div class="fw-semibold text-dark" th:text="${klm.pengklaim.nama}">Pengklaim</div>
+                            <div class="text-muted fi-tabular" th:text="${klm.pengklaim.nomorIdentitas} + ' · ' + ${klm.pengklaim.unitAtauProdi}">Identitas</div>
+                        </td>
+                        <td class="small text-secondary" style="max-width: 300px;" th:text="${klm.deskripsiBukti}">Bukti</td>
+                        <td>
+                            <span class="fi-badge"
+                                  th:classappend="'fi-status-' + ${#strings.toLowerCase(klm.status.name())}"
+                                  th:text="${klm.status.label}">Status</span>
+                        </td>
+                        <td class="text-end">
+                            <div th:if="${klm.status.name() == 'MENUNGGU' and penggunaAktif != null and penggunaAktif.hakAkses == 'PETUGAS'}"
+                                 class="d-inline-flex gap-2">
+                                <form th:action="@{/klaim/{id}/verifikasi(id=${klm.idKlaim})}" method="post">
+                                    <input type="hidden" name="disetujui" value="true">
+                                    <button type="submit" class="btn btn-sm btn-success fw-medium">Setujui</button>
+                                </form>
+                                <form th:action="@{/klaim/{id}/verifikasi(id=${klm.idKlaim})}" method="post">
+                                    <input type="hidden" name="disetujui" value="false">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger fw-medium">Tolak</button>
+                                </form>
+                            </div>
+                            <span th:if="${klm.status.name() == 'MENUNGGU' and (penggunaAktif == null or penggunaAktif.hakAkses != 'PETUGAS')}"
+                                  class="text-muted small">Menunggu petugas</span>
+                            <span th:if="${klm.status.name() != 'MENUNGGU'}" class="text-muted small">Selesai</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
