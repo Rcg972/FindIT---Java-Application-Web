@@ -152,6 +152,32 @@ public class LaporanJdbcDAO {
         }
     }
 
+    public void deleteByIdTransaksional(String idLaporan) {
+        String deleteKlaimSql = "DELETE FROM klaim_barang WHERE id_laporan = ?";
+        String deleteLaporanSql = "DELETE FROM laporan_barang WHERE id_laporan = ?";
+        try (Connection conn = connectionManager.getConnection()) {
+            boolean prevAutoCommit = conn.getAutoCommit();
+            conn.setAutoCommit(false);
+            try (PreparedStatement psKlaim = conn.prepareStatement(deleteKlaimSql);
+                 PreparedStatement psLaporan = conn.prepareStatement(deleteLaporanSql)) {
+                psKlaim.setString(1, idLaporan);
+                psKlaim.executeUpdate();
+
+                psLaporan.setString(1, idLaporan);
+                psLaporan.executeUpdate();
+
+                conn.commit();
+            } catch (SQLException ex) {
+                conn.rollback();
+                throw ex;
+            } finally {
+                conn.setAutoCommit(prevAutoCommit);
+            }
+        } catch (SQLException e) {
+            throw new DatabaseJdbcException("Gagal menghapus laporan dari database: " + e.getMessage(), e);
+        }
+    }
+
     public static LaporanBarang mapRowToLaporan(ResultSet rs) throws SQLException {
         Pengguna pelapor = PenggunaJdbcDAO.mapRowToPenggunaWithPrefix(rs, "p_");
         String jenis = rs.getString("jenis_laporan");

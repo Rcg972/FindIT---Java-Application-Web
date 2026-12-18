@@ -219,6 +219,33 @@ public class FindItFacadeService {
         }
     }
 
+    public void hapusLaporan(Pengguna penggunaAktif, String idLaporan)
+            throws AksesDitolakException, DataTidakDitemukanException {
+        if (penggunaAktif == null) {
+            throw new AksesDitolakException("Silakan masuk terlebih dahulu untuk menghapus laporan.");
+        }
+        LaporanBarang laporan = getLaporanById(idLaporan);
+        boolean adalahPetugas = penggunaAktif instanceof Petugas;
+        boolean adalahPemilik = laporan.getPelapor() != null
+                && penggunaAktif.getIdPengguna().equals(laporan.getPelapor().getIdPengguna());
+
+        if (!adalahPetugas) {
+            if (!adalahPemilik) {
+                throw new AksesDitolakException("Anda hanya dapat menghapus laporan yang Anda buat sendiri.");
+            }
+            if (laporan.getStatus() != StatusLaporan.TERBUKA) {
+                throw new AksesDitolakException("Laporan yang sudah diverifikasi, diklaim, atau selesai hanya dapat dihapus oleh Petugas.");
+            }
+        }
+
+        laporanDAO.deleteByIdTransaksional(idLaporan);
+        sinkronkanCatatanAktivitas();
+        pencatatAktivitas.catatAktivitas(
+                penggunaAktif,
+                "Menghapus laporan " + laporan.getNamaBarang(),
+                idLaporan);
+    }
+
     public LayananStatistik muatLayananStatistikTerbaru() {
         List<LaporanBarang> semuaLaporan = laporanDAO.findAll();
         layananStatistik.setDaftarLaporan(semuaLaporan);

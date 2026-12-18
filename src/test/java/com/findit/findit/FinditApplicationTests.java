@@ -94,6 +94,22 @@ class FinditApplicationTests {
         // Bukti klaim terlalu pendek harus melempar ValidasiInputException
         assertThrows(ValidasiInputException.class,
                 () -> findItService.prosesPengajuanKlaim(mahasiswa, "LAP-102", "pendek"));
+
+        // Mahasiswa lain tidak boleh menghapus laporan milik orang lain
+        Pengguna fadhil = findItService.autentikasi("fadhil@kampus.ac.id", "password123");
+        assertThrows(AksesDitolakException.class,
+                () -> findItService.hapusLaporan(fadhil, "LAP-101"));
+    }
+
+    @Test
+    void testHapusLaporanOlehPemilikViaJdbc() throws Exception {
+        Pengguna mahasiswa = findItService.autentikasi("taufik@kampus.ac.id", "password123");
+        LaporanBarang temp = findItService.buatLaporanBaru(
+                mahasiswa, "KEHILANGAN", "Payung Lipat Hitam", "Perlengkapan Pribadi",
+                "Gedung Kuliah Lantai 1", "Payung lipat hitam polos tertinggal di dekat pintu masuk.",
+                null, null, "-", null);
+        findItService.hapusLaporan(mahasiswa, temp.getIdLaporan());
+        assertThrows(DataTidakDitemukanException.class, () -> findItService.getLaporanById(temp.getIdLaporan()));
     }
 
     @Test

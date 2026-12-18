@@ -126,4 +126,24 @@ public class LaporanController {
         }
         return "redirect:/laporan/" + id;
     }
+
+    @PostMapping("/{id}/hapus")
+    public String hapusLaporan(
+            @PathVariable String id,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) throws DataTidakDitemukanException {
+        Pengguna user = (Pengguna) session.getAttribute(GlobalControllerAdvice.SESSION_USER_KEY);
+        if (user == null) {
+            redirectAttributes.addFlashAttribute("pesanError", "Silakan masuk terlebih dahulu untuk menghapus laporan.");
+            return "redirect:/login";
+        }
+        try {
+            findItService.hapusLaporan(user, id);
+            redirectAttributes.addFlashAttribute("pesanSukses", "Laporan " + id + " telah dihapus.");
+            return "redirect:/laporan";
+        } catch (AksesDitolakException e) {
+            redirectAttributes.addFlashAttribute("pesanError", e.getMessage());
+            return "redirect:/laporan/" + id;
+        }
+    }
 }
